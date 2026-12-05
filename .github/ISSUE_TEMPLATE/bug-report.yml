@@ -1,0 +1,33 @@
+name: Bug report
+description: A route answers or sends something wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security vulnerability, see [SECURITY.md](https://github.com/raaqimorg/najwa/blob/main/.github/SECURITY.md). Never paste a bot token, a chat ID, or a key here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what you got instead. Include the status and the body the Worker answered.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The request you sent, with every key replaced by `<key>`.
+      placeholder: |
+        curl -X POST https://najwa.<you>.workers.dev/send \
+          -H "Authorization: Bearer <key>" \
+          -d '{"message": "..."}'
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: The commit of najwa you deployed.
+      placeholder: "a1b2c3d"

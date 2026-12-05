@@ -1,0 +1,4 @@
+TELEGRAM_BOT_TOKEN="123456789:replace-with-your-bot-token"
+TELEGRAM_CHAT_ID="123456789"
+SEND_KEY="replace-with-openssl-rand-hex-32"
+PING_KEY="replace-with-openssl-rand-hex-16"

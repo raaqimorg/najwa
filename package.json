@@ -1,0 +1,62 @@
+{
+  "name": "najwa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Cloudflare Worker that sends you a Telegram message when a script calls it or someone visits your page.",
+  "license": "MIT",
+  "author": "Raaqim (https://raaqim.org)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raaqimorg/najwa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/raaqimorg/najwa/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types --include-env=false",
+    "check": "tsc --noEmit",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run",
+    "test:scripts": "bun test ./scripts/",
+    "ci": "bun run format:check && bun run lint && bun run check && bun run test && bun run test:scripts"
+  },
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "cloudflare": {
+    "bindings": {
+      "TELEGRAM_BOT_TOKEN": {
+        "description": "The token @BotFather gives your bot. Message @BotFather and send /newbot."
+      },
+      "TELEGRAM_CHAT_ID": {
+        "description": "The chat the Worker messages. Send your bot a message, then open https://api.telegram.org/bot<TOKEN>/getUpdates and copy \"chat\":{\"id\":...}."
+      },
+      "SEND_KEY": {
+        "description": "The bearer key for POST /send. Generate one with `openssl rand -hex 32`. Leave it empty to turn /send off."
+      },
+      "PING_KEY": {
+        "description": "The key in the /ping URL. Generate one with `openssl rand -hex 16`. Leave it empty to turn /ping off."
+      }
+    }
+  },
+  "dependencies": {
+    "effect": "4.1.7",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@effect/language-service": "0.87.5",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  }
+}

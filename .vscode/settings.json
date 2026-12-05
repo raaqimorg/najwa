@@ -1,0 +1,32 @@
+{
+  "editor.rulers": [100],
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "files.eol": "\n",
+  "search.exclude": {
+    "**/node_modules": true,
+    "bun.lock": true,
+    "worker-configuration.d.ts": true
+  },
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/.git": true,
+    "**/graft": true,
+    "**/node_modules": true,
+    "**/.wrangler": true,
+    "**/*.tsbuildinfo": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "bun.lock, tsconfig.json, vitest.config.ts, wrangler.toml, worker-configuration.d.ts, .oxlintrc.json, .oxfmtrc.json, .dev.vars.example",
+    "README.md": "LICENSE, NOTICE",
+    "AGENTS.md": "CLAUDE.md, GEMINI.md",
+    ".gitignore": ".ignore",
+    "*.ts": "${capture}.test.ts",
+    "*.sh": "${capture}.test.ts"
+  },
+  "npm.packageManager": "bun"
+}

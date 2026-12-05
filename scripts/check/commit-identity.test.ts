@@ -1,0 +1,108 @@
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const GUARD_PATH = join(import.meta.dir, 'commit-identity.sh');
+const ALLOWED = 'allowed@example.test';
+const OTHER = 'other@example.test';
+
+let rootDir = '';
+let repoDir = '';
+
+function isolatedEnv(email = ALLOWED): Record<string, string | undefined> {
+  const inherited = Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'));
+  return {
+    ...Object.fromEntries(inherited),
+    GIT_AUTHOR_NAME: 'test',
+    GIT_AUTHOR_EMAIL: email,
+    GIT_COMMITTER_NAME: 'test',
+    GIT_COMMITTER_EMAIL: email,
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'maintenance.auto',
+    GIT_CONFIG_VALUE_0: 'false',
+  };
+}
+
+function gitIn(cwd: string, args: readonly string[], email = ALLOWED): string {
+  const result = Bun.spawnSync(['git', ...args], { cwd, env: isolatedEnv(email) });
+  if (result.exitCode !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr.toString()}`);
+  return result.stdout.toString().trim();
+}
+
+function git(args: readonly string[], email = ALLOWED): string {
+  return gitIn(repoDir, args, email);
+}
+
+function commit(message: string, email = ALLOWED): string {
+  git(['commit', '--allow-empty', '-q', '-m', message], email);
+  return git(['rev-parse', 'HEAD']);
+}
+
+function runPrePush(localSha: string, remoteSha: string): number {
+  const result = Bun.spawnSync([GUARD_PATH, 'pre-push'], {
+    cwd: repoDir,
+    env: isolatedEnv(),
+    stdin: new TextEncoder().encode(
+      `refs/heads/feature ${localSha} refs/heads/feature ${remoteSha}\n`
+    ),
+  });
+  return result.exitCode;
+}
+
+beforeAll(() => {
+  rootDir = mkdtempSync(join(tmpdir(), 'commit-identity-'));
+  repoDir = join(rootDir, 'work');
+  gitIn(rootDir, ['init', '-q', '-b', 'main', 'work']);
+  git(['config', '--local', 'najwa.allowedEmail', ALLOWED]);
+  commit('base');
+  git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+});
+
+afterAll(() => {
+  rmSync(rootDir, { recursive: true, force: true });
+});
+
+describe('the scratch repositories', () => {
+  test('ignore the GIT_DIR that a git hook in a worktree passes down', () => {
+    const decoy = join(rootDir, 'decoy');
+    gitIn(rootDir, ['init', '-q', 'decoy']);
+    const inherited = process.env['GIT_DIR'];
+    process.env['GIT_DIR'] = join(decoy, '.git');
+    try {
+      git(['config', '--local', 'najwa.probe', 'scratch']);
+    } finally {
+      if (inherited === undefined) delete process.env['GIT_DIR'];
+      else process.env['GIT_DIR'] = inherited;
+    }
+    expect(readFileSync(join(decoy, '.git', 'config'), 'utf8')).not.toContain('probe');
+    expect(git(['config', '--local', '--get', 'najwa.probe'])).toBe('scratch');
+  });
+});
+
+describe('the pre-push commit identity guard', () => {
+  test('refuses a new commit made under another email', () => {
+    git(['switch', '-q', '-c', 'feature', 'main']);
+    const pushed = commit('feature work');
+    git(['update-ref', 'refs/remotes/origin/feature', 'HEAD']);
+    const foreign = commit('foreign work', OTHER);
+    expect(runPrePush(foreign, pushed)).toBe(1);
+    git(['reset', '-q', '--hard', pushed]);
+  });
+
+  test('accepts a branch that merged commits another identity already put on the remote', () => {
+    git(['switch', '-q', 'main']);
+    commit('merged on the server', OTHER);
+    git(['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    git(['switch', '-q', 'feature']);
+    const pushed = git(['rev-parse', 'HEAD']);
+    git(['merge', '-q', '--no-edit', 'origin/main']);
+    expect(runPrePush(git(['rev-parse', 'HEAD']), pushed)).toBe(0);
+  });
+
+  test('still refuses a new foreign commit that rides along with merged remote commits', () => {
+    const pushed = git(['rev-parse', 'origin/feature']);
+    const foreign = commit('foreign work after the merge', OTHER);
+    expect(runPrePush(foreign, pushed)).toBe(1);
+  });
+});

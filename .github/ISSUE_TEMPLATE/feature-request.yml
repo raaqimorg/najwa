@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a capability or an improvement
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Najwa stays small on purpose: one Worker, two routes, plain text to one chat. A change that needs a database, a second chat, or a new route needs a strong case here. See [CONTRIBUTING.md](https://github.com/raaqimorg/najwa/blob/main/.github/CONTRIBUTING.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+      description: Describe the need, not the implementation. What can't you do today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+      description: If you plan to build it, a snippet or a clear description.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
