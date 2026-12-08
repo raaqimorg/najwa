@@ -1,24 +1,16 @@
-<div align="center">
+<h1 align="center">Najwa <sub dir="rtl">نجوى</sub></h1>
 
-# Najwa · نجوى
+<p align="center" dir="rtl"><b>راسل نفسك على تيليجرام من أي سكربت أو صفحة</b></p>
+<p align="center">Message yourself on Telegram from any script, CI job, or web page</p>
 
-**Message yourself on Telegram from any script, CI job, or web page.**
+<p align="center">
+  <a href="https://github.com/raaqimorg/najwa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/raaqimorg/najwa/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-blue.svg"></a>
+</p>
 
-A tiny Cloudflare Worker that keeps your bot token to itself and hands your scripts a key you can rotate in one command.
+Najwa is a tiny Cloudflare Worker that sends you a Telegram message when a script calls it or someone visits your page. It keeps your bot token to itself, and hands your scripts a key you can rotate in one command.
 
-[![CI](https://github.com/raaqimorg/najwa/actions/workflows/ci.yml/badge.svg)](https://github.com/raaqimorg/najwa/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Cloudflare Workers](https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
-[![Built with Hono](https://img.shields.io/badge/built%20with-Hono-E36002?logo=hono&logoColor=white)](https://hono.dev)
-[![Built with Effect](https://img.shields.io/badge/built%20with-Effect-000000)](https://effect.website)
-
-[Quick start](#quick-start) · [Send a message](#send-a-message) · [Recipes](#recipes) · [Hear about visits](#hear-about-visits) · [API](#api-reference) · [Contributing](#contributing)
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/raaqimorg/najwa)
-
-</div>
-
-## Features
+## What it does
 
 - **One call from anywhere.** `POST /send` with a message, from a shell script, a cron job, or GitHub Actions.
 - **Visit alerts.** One tag on a web page tells you who visited, from where, and on what browser.
@@ -27,32 +19,7 @@ A tiny Cloudflare Worker that keeps your bot token to itself and hands your scri
 - **Off until you turn it on.** Each route stays off until you set its key.
 - **Free to run.** It fits in Cloudflare's free Workers plan.
 
-## What you can do with it
-
-| Tell me when...                                  | Recipe                                                    |
-| ------------------------------------------------ | --------------------------------------------------------- |
-| a long build, test run, or training job finishes | [Long commands](#when-a-long-command-finishes)            |
-| a nightly backup or cron job fails               | [Cron jobs](#when-a-cron-job-fails)                       |
-| a cron job stops running at all                  | [Healthchecks.io](#when-a-cron-job-stops-running)         |
-| my site goes down, and when it comes back        | [Uptime Kuma](#when-your-site-goes-down)                  |
-| a deploy breaks in CI                            | [GitHub Actions](#when-ci-fails)                          |
-| Claude Code needs my answer or my permission     | [Claude Code hooks](#when-claude-code-needs-you)          |
-| someone logs in to my server over SSH            | [SSH logins](#when-someone-logs-in-to-your-server)        |
-| a systemd service on my server fails             | [systemd](#when-a-systemd-service-fails)                  |
-| a Home Assistant automation wants to reach me    | [Home Assistant](#when-a-home-assistant-automation-fires) |
-| someone opens my CV or presses a button          | [Visits and clicks](#hear-about-visits)                   |
-| a blind-XSS payload fires in an authorized test  | [Blind XSS](#when-a-blind-xss-payload-fires)              |
-
-## How it works
-
-```mermaid
-flowchart LR
-    A["Script or CI job"] -- "POST /send<br/>Bearer SEND_KEY" --> W["Najwa<br/>(Cloudflare Worker)"]
-    B["Web page"] -- "GET /ping?key=PING_KEY" --> W
-    W -- "Bot API" --> T["Your Telegram chat"]
-```
-
-## Quick start
+## Install
 
 You need a Telegram account and a Cloudflare account.
 
@@ -75,7 +42,8 @@ openssl rand -hex 16   # PING_KEY, for /ping
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/raaqimorg/najwa)
 
 <details>
-<summary>Deploy by hand instead</summary>
+<summary><b>Deploy by hand instead</b></summary>
+<br>
 
 With [Bun](https://bun.sh):
 
@@ -92,7 +60,7 @@ bun run deploy
 
 Wrangler prints the Worker's address, such as `https://najwa.<you>.workers.dev`. To change the name, edit `name` in `wrangler.toml`.
 
-## Send a message
+## Use it
 
 ```bash
 curl -X POST https://najwa.<you>.workers.dev/send \
@@ -167,6 +135,20 @@ await fetch(`${process.env.NAJWA_URL}/send`, {
 ```
 
 ## Recipes
+
+| Tell me when...                                  | Recipe                                                    |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| a long build, test run, or training job finishes | [Long commands](#when-a-long-command-finishes)            |
+| a nightly backup or cron job fails               | [Cron jobs](#when-a-cron-job-fails)                       |
+| a cron job stops running at all                  | [Healthchecks.io](#when-a-cron-job-stops-running)         |
+| my site goes down, and when it comes back        | [Uptime Kuma](#when-your-site-goes-down)                  |
+| a deploy breaks in CI                            | [GitHub Actions](#when-ci-fails)                          |
+| Claude Code needs my answer or my permission     | [Claude Code hooks](#when-claude-code-needs-you)          |
+| someone logs in to my server over SSH            | [SSH logins](#when-someone-logs-in-to-your-server)        |
+| a systemd service on my server fails             | [systemd](#when-a-systemd-service-fails)                  |
+| a Home Assistant automation wants to reach me    | [Home Assistant](#when-a-home-assistant-automation-fires) |
+| someone opens my CV or presses a button          | [Visits and clicks](#hear-about-visits)                   |
+| a blind-XSS payload fires in an authorized test  | [Blind XSS](#when-a-blind-xss-payload-fires)              |
 
 ### When a long command finishes
 
@@ -444,10 +426,10 @@ The ping key is not a secret: anyone who reads your page's source can see it.
 - Change it at any time with `wrangler secret put PING_KEY`.
 - To cap how often it fires, add a [rate limiting rule](https://developers.cloudflare.com/waf/rate-limiting-rules/) or the [Workers rate limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
 
-> [!IMPORTANT]
+> [!WARNING]
 > **Privacy.** `/ping` sends your visitors' IP addresses, browsers, and languages to your Telegram chat. That is personal data in many places, including the EU under the GDPR. Say so in your privacy policy, and leave `PING_KEY` unset if you do not need it.
 
-## API reference
+## API
 
 ### Routes
 
@@ -482,32 +464,64 @@ Set each value as a Worker secret, or in `.dev.vars` for local development.
 | `SEND_KEY`           | No       | The bearer key for `POST /send`. Unset turns `/send` off. |
 | `PING_KEY`           | No       | The key in the `/ping` URL. Unset turns `/ping` off.      |
 
-## Development
+## How it works
+
+```mermaid
+flowchart LR
+    A["Script or CI job"] -- "POST /send<br/>Bearer SEND_KEY" --> W["Najwa<br/>(Cloudflare Worker)"]
+    B["Web page"] -- "GET /ping?key=PING_KEY" --> W
+    W -- "Bot API" --> T["Your Telegram chat"]
+```
+
+The code is written with [Effect](https://effect.website) ([why](docs/exceptions.md)). Each file has its tests beside it.
+
+| Part                                 | Role                                                    |
+| ------------------------------------ | ------------------------------------------------------- |
+| [`src/worker.ts`](src/worker.ts)     | The routes, their keys, and their answers               |
+| [`src/telegram.ts`](src/telegram.ts) | Splits a message into parts and sends them              |
+| [`src/visit.ts`](src/visit.ts)       | Writes the visit message                                |
+| [`scripts/check/`](scripts/check)    | The git guards for the commit email and forbidden terms |
+
+## Develop
+
+You need [Bun](https://bun.sh) 1.4 or later.
 
 ```bash
+git clone https://github.com/raaqimorg/najwa.git
+cd najwa
 cp .dev.vars.example .dev.vars   # then fill in your values
 bun install                      # also turns on the git hooks
 bun run dev                      # http://localhost:8787
 bun run ci                       # format, lint, types, and tests
 ```
 
-The code is written with [Effect](https://effect.website) ([why](docs/exceptions.md)).
-
-```text
-src/
-├── worker.ts     the routes, their keys, and their answers
-├── telegram.ts   splits a message into parts and sends them
-└── visit.ts      writes the visit message
-```
-
-Each file has its tests beside it. After you change `wrangler.toml` or the compatibility date, run `bun run types` to rewrite `worker-configuration.d.ts`.
+After you change `wrangler.toml` or the compatibility date, run `bun run types` to rewrite `worker-configuration.d.ts`.
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with an issue, then read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before you open a pull request. Everyone who takes part follows the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
+Report a problem or suggest a change with the [issue forms](https://github.com/raaqimorg/najwa/issues/new/choose). To change code:
 
-To report a vulnerability, see [SECURITY.md](.github/SECURITY.md). Please do not open a public issue for it.
+1. Open an issue.
+2. Fork the repo, and branch off `main`.
+3. Run `bun run ci`.
+4. Open a pull request into `main`, with `Closes #<issue>` in its description.
+
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) gives the full steps. [`AGENTS.md`](AGENTS.md) gives the layout and the rules, written for AI agents and useful to anyone.
+
+## Contact
+
+[Raaqim](https://raaqim.org) maintains Najwa.
+
+| For                                                             | Use                                                                     |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A problem or an idea                                            | The [issue forms](https://github.com/raaqimorg/najwa/issues/new/choose) |
+| A security report, kept private ([policy](.github/SECURITY.md)) | **Report a vulnerability** on the repository's Security tab             |
+| Anything else                                                   | contact@raaqim.org                                                      |
 
 ## License
 
-[MIT](LICENSE) © Raaqim
+The code is [MIT](LICENSE). [`NOTICE`](NOTICE) lists any third-party material and its terms. The code of conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org) 2.1.
+
+<br>
+
+<p align="center" dir="rtl">قَالَ رَسُولُ اللَّهِ ﷺ: «الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ»<br><sub>رواه البخاري (٢٩٨٩)</sub></p>
