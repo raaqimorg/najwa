@@ -48,7 +48,7 @@
   },
   "dependencies": {
     "effect": "4.2.0",
-    "hono": "^4.13.23"
+    "hono": "^5.0.1"
   },
   "devDependencies": {
     "@effect/language-service": "0.87.5",
